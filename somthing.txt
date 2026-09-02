@@ -1,1 +1,2 @@
 print ("welcome to python and tek samthing")
+print ("python is very semplest langveges")
