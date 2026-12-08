@@ -1,0 +1,63 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(
+            name: 'APP_NAME',
+            defaultValue: 'famm-web-app',
+            description: 'Enter the application name'
+        )
+
+        choice(
+            name: 'DEPLOY_ENV',
+            choices: [
+                'development',
+                'testing',
+                'production'
+            ],
+            description: 'Select the deployment environment'
+        )
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Display Parameters') {
+            steps {
+                echo "Application: ${params.APP_NAME}"
+                echo "Environment: ${params.DEPLOY_ENV}"
+            }
+        }
+
+        
+        stage('Build') {
+            steps {
+                sh '''
+                    echo "Starting application build"
+                    echo "Application: $APP_NAME"
+                    echo "Environment: $DEPLOY_ENV"
+                    echo "Git commit: ${GIT_COMMIT:-Not available}"
+                    echo "Build completed successfully"
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check the console output.'
+        }
+
+        always {
+            echo "Build number: ${env.BUILD_NUMBER}"
+        }
+    }
+}
